@@ -108,7 +108,18 @@ const ALLOWED_EVENT_TYPES = new Set([
   "Conference",
   "Brand Sale", // matches Umbraco's checkbox-list option name exactly
   "Concert",
+  "DWTC Managed Events",
 ]);
+
+// CRM event types whose name differs from the Umbraco checkbox-list option.
+// Types not listed here are written to Umbraco unchanged.
+const UMBRACO_EVENT_TYPE_MAP: Record<string, string> = {
+  "DWTC Managed Events": "Special Events",
+};
+
+export function mapEventTypeToUmbraco(eventType: string): string {
+  return UMBRACO_EVENT_TYPE_MAP[eventType] ?? eventType;
+}
 
 export function filterEventsByVenue(
   events: CrmEvent[],
@@ -272,7 +283,7 @@ export function mapCrmEventToUmbraco(
     eventType: {
       // Umbraco stores this as a checkbox-list (array of strings), not a
       // single scalar, so it must be wrapped even though the CRM sends one.
-      $invariant: [crmEvent.eventType],
+      $invariant: [mapEventTypeToUmbraco(crmEvent.eventType)],
     },
     eventVenues: {
       $invariant: crmEvent.location
